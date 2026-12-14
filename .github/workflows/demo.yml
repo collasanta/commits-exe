@@ -1,0 +1,34 @@
+# Keeps the example card in this repo's README live (it is the owner's own card).
+name: example card
+
+on:
+  schedule:
+    - cron: "27 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["commits-exe/*.py"]
+
+permissions:
+  contents: write
+
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          CARD_OUT: ${{ github.workspace }}/docs/example.svg
+        run: |
+          python commits-exe/fetch.py
+          python commits-exe/card.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/example.svg
+          git diff --cached --quiet || git commit -m "chore: refresh example card"
+          git push
