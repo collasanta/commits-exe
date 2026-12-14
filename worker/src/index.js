@@ -1,7 +1,7 @@
 // commits.exe views counter.
 //
 // GET /<login>.svg  counts one view of <login>'s profile, then serves the card that the
-// daily Action committed to <login>/<login>, with the views written next to the eye of
+// daily Action committed to <login>/<login> (commits-exe/card.svg, or ?path=<file.svg>), with the views written next to the eye of
 // Horus: today (d), last 7 days (w), this month (m), this year (y) and lifetime (t).
 // Days are UTC. One Durable Object per login keeps a row per day and a lifetime total.
 //
@@ -10,7 +10,8 @@
 import { DurableObject } from "cloudflare:workers";
 
 const MARK = "<!--commits-exe:views-->";
-const CARD_URL = "https://raw.githubusercontent.com/{login}/{login}/HEAD/commits-exe/card.svg";
+const CARD_URL = "https://raw.githubusercontent.com/{login}/{login}/HEAD/{path}";
+const CARD_PATH = /^(?!.*\.\.)[A-Za-z0-9._\/-]{1,200}\.svg$/;
 const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
 const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
 const KEEP_DAYS = 400;
@@ -85,8 +86,11 @@ export default {
     if (!LOGIN.test(login)) return notFound("not a GitHub login");
     if (req.method !== "GET" && req.method !== "HEAD") return new Response(null, { status: 405 });
 
+    const cardPath = url.searchParams.get("path") || "commits-exe/card.svg";
+    if (!CARD_PATH.test(cardPath)) return notFound("bad card path");
+
     // The card the daily Action drew. Cached here for 5 minutes, it changes once a day.
-    const card = await fetch((env.CARD_URL || CARD_URL).replaceAll("{login}", login), {
+    const card = await fetch((env.CARD_URL || CARD_URL).replaceAll("{login}", login).replaceAll("{path}", cardPath), {
       cf: { cacheTtl: 300, cacheEverything: true },
     });
     if (!card.ok) return notFound(`no card for @${login} yet`);
