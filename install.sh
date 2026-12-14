@@ -7,9 +7,11 @@
 # Needs: git, python3, curl and the GitHub CLI (gh), logged in.
 # Options (env): COMMITS_EXE_LOGIN=<user>   install for this account instead of the gh one
 #                COMMITS_EXE_DRY=1          do everything but push (and print where the result is)
+#                COMMITS_EXE_NO_VIEWS=1     no views counter: the README shows card.svg directly
 set -euo pipefail
 
 SRC_REPO="collasanta/commits-exe"
+VIEWS_URL="https://commits-exe.33web-dev.workers.dev"
 REF="${COMMITS_EXE_REF:-main}"
 
 say() { printf '\033[32m›\033[0m %s\n' "$*"; }
@@ -54,11 +56,15 @@ say "drawing your card"
 GH_TOKEN="$(gh auth token)" COMMITS_EXE_LOGIN="$LOGIN" python3 commits-exe/fetch.py >/dev/null
 python3 commits-exe/card.py >/dev/null
 
-# put the card at the top of the README (or refresh it if it is already there)
-python3 - <<'PY'
+# put the card at the top of the README (or refresh it if it is already there).
+# The image comes through the views counter, which serves this repo's card.svg with the
+# page views next to the eye in its corner. COMMITS_EXE_NO_VIEWS=1 links the file directly.
+CARD_SRC="$VIEWS_URL/$LOGIN.svg"
+[ -n "${COMMITS_EXE_NO_VIEWS:-}" ] && CARD_SRC="./commits-exe/card.svg"
+CARD_SRC="$CARD_SRC" python3 - <<'PY'
 import os, re
 block = ('<!-- commits-exe:start -->\n'
-         '<a href="https://github.com/collasanta/commits-exe"><img src="./commits-exe/card.svg" width="840" '
+         f'<a href="https://github.com/collasanta/commits-exe"><img src="{os.environ["CARD_SRC"]}" width="840" '
          'alt="commits.exe: my commits per month, updated daily" /></a>\n'
          '<!-- commits-exe:end -->')
 old = open("README.md").read() if os.path.exists("README.md") else ""
