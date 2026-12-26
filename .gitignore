@@ -1,3 +1,5 @@
 commits-exe/stats.json
 commits-exe/card.svg
 __pycache__/
+.wrangler/
+node_modules/
