@@ -21,7 +21,7 @@ curl -fsSL https://raw.githubusercontent.com/collasanta/commits-exe/main/install
 It reads [AGENTS.md](AGENTS.md) and does the rest.
 
 That's it. The installer adds the card to the top of your `<you>/<you>` README and a
-GitHub Action that refreshes it daily. No tokens, no secrets, no server.
+GitHub Action that refreshes it daily. No tokens, no secrets, no server of your own.
 
 ## What's on the card
 
@@ -43,11 +43,19 @@ Not financial advice.
 - **Move it** by moving the `<!-- commits-exe:start -->…<!-- commits-exe:end -->` block in your README.
 - **Remove it** by deleting that block, the `commits-exe/` folder and `.github/workflows/commits-exe.yml`.
 - **Preview first**: `COMMITS_EXE_DRY=1` in front of `bash` does everything except push.
+- **Views** are counted each time GitHub loads the card, so reloads and bots count too.
+  Days are UTC. Don't want them? Install with `COMMITS_EXE_NO_VIEWS=1` and the card shows the
+  eye alone.
 
 ## How it works
 
 `commits-exe/fetch.py` reads your contribution calendar from the GitHub GraphQL API,
 `commits-exe/card.py` draws an SVG with CSS animations (GitHub renders those, no JavaScript),
 and `commits-exe/sprite.py` is the pixel agent. Plain Python 3, no dependencies.
+
+Your README loads the card through `commits-exe.33web-dev.workers.dev/<you>.svg`, a small
+Cloudflare Worker (`worker/`) that adds one view, reads the `card.svg` your Action committed,
+writes the view counts next to the eye and serves it uncached, so GitHub asks again on every
+visit.
 
 MIT licensed. Made by [@collasanta](https://github.com/collasanta).

@@ -1,0 +1,13 @@
+// commits.exe views counter: serves <login>.svg with the page views written in.
+// Deploy: npx wrangler deploy   (from this folder)
+{
+  "name": "commits-exe",
+  "main": "src/index.js",
+  "compatibility_date": "2026-05-01",
+  "workers_dev": true,
+  "durable_objects": {
+    "bindings": [{ "name": "VIEWS", "class_name": "Views" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Views"] }],
+  "observability": { "enabled": true }
+}

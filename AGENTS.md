@@ -24,7 +24,11 @@ What it does, so you can explain it:
 - copies `commits-exe/` (fetch.py, card.py, sprite.py) and `.github/workflows/commits-exe.yml`;
 - draws the card once with their data;
 - puts the card at the top of their README between `<!-- commits-exe:start -->` and
-  `<!-- commits-exe:end -->` (running it again only refreshes that block);
+  `<!-- commits-exe:end -->` (running it again only refreshes that block). The image
+  loads through `https://commits-exe.33web-dev.workers.dev/<login>.svg`, which counts the
+  profile views and writes them next to the eye in the card's top-left corner
+  (`d · w · m · y · t` = today, last 7 days, this month, this year, lifetime).
+  `COMMITS_EXE_NO_VIEWS=1` links `./commits-exe/card.svg` directly instead;
 - commits and pushes.
 
 To preview without pushing, run it with `COMMITS_EXE_DRY=1` and look at the
@@ -40,6 +44,8 @@ To preview without pushing, run it with `COMMITS_EXE_DRY=1` and look at the
 ## 4. Tell the user
 
 - The card refreshes itself every day at 03:17 UTC.
+- The small eye in the top-left corner shows their profile views. It counts every load
+  of the card, reloads included.
 - If they have private repos, they should turn on **Settings → Public profile →
   "Include private contributions on my profile"**, otherwise the daily refresh only
   counts public contributions.

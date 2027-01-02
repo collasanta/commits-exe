@@ -173,6 +173,32 @@ AGENTS = (f'<rect x="{AX-10:.1f}" y="{DESK_Y}" width="{2*AW+28:.1f}" height="7" 
           f'<rect x="{AX-6:.1f}" y="{DESK_Y}" width="{2*AW+20:.1f}" height="1.5" rx=".75" fill="#8b949e"/>'
           + agent(AX, DESK_Y - SH * SC, SC, True, 0) + agent(AX + AW + 8, DESK_Y - SH * SC, SC, False, -T / 2))
 
+# ---- easter egg: a small eye of Horus in the top-left corner, with the page views ----
+# The numbers are filled in by the views counter (worker/), which serves this card and
+# replaces VIEWS_MARK. Opened straight from the repo, the card shows the eye alone.
+VIEWS_MARK = "<!--commits-exe:views-->"
+HORUS = [
+    "...###############....",
+    "......................",
+    ".....#########........",
+    "...##.........##......",
+    "..#.....ooo.....#.....",
+    ".#.....ooooo.....#####",
+    "..#.....ooo.....#.....",
+    "...##.........##......",
+    ".....#########........",
+    "........#.....##......",
+    "........#.......##....",
+    "........#.........#.##",
+    ".......##.........#..#",
+    ".......##..........##.",
+]
+EYE = (f'<g class="fade" style="animation-delay:2.2s;opacity:.55">'
+       f'<g transform="translate(32,15) scale(.5)" shape-rendering="crispEdges"><g class="horus">'
+       + "".join(f'<rect x="{x}" y="{y}" width="1" height="1" fill="{G2 if ch == "o" else G1}"/>'
+                 for y, row in enumerate(HORUS) for x, ch in enumerate(row) if ch != ".")
+       + f'</g></g><text x="46" y="22" class="horus-v" style="font:9px {MONO};fill:{MUTED}">{VIEWS_MARK}</text></g>')
+
 W, H = 840, 370
 LABEL = f"commits.exe — {status()}. {fmt(S['total'])} contributions by @{S['login']} since {S['created'][:4]}, updated daily."
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{LABEL}">
@@ -210,6 +236,10 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewB
   @keyframes growx{{from{{transform:scaleX(0)}}}}
   @keyframes ping{{0%{{transform:scale(1);opacity:.8}}100%{{transform:scale(3.2);opacity:0}}}}
   @keyframes blink{{to{{visibility:hidden}}}}
+  .horus{{transform-box:fill-box;transform-origin:center;animation:horus 6s ease-in-out 2.6s infinite}}
+  .horus-v{{animation:horusv 6s ease-in-out 2.6s infinite}}
+  @keyframes horus{{0%,92%,100%{{transform:scaleY(1)}}96%{{transform:scaleY(.1)}}}}
+  @keyframes horusv{{0%,92%,100%{{opacity:1}}96%{{opacity:0}}}}
   {keyframes()}
   @media (prefers-reduced-motion:reduce){{*{{animation:none!important;stroke-dashoffset:0!important}}}}
 </style>
@@ -226,6 +256,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewB
 {chart(32, 500, 300, 160)}
 {bars()}
 <text x="32" y="352" style="font:10px {MONO};fill:{FAINT}">accelerating every year ⇒ RSI factor: <tspan fill="{G2}" font-weight="700">{"ON" if S["accelerating"] else "warming up"}</tspan></text>
+{EYE}
 <text x="808" y="22" style="font:9px {SANS};fill:{FAINT}" text-anchor="end">{CREDIT} · live · {S["today"]}</text>
 </svg>'''
 
